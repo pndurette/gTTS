@@ -11,7 +11,7 @@ of whitespace and punctuation
 
 
 def _minimize(the_string, delim, max_size):
-    """Recursively split a string in the largest chunks
+    """Split a string in the largest chunks
     possible from the highest position of a delimiter all the way
     to a maximum size
 
@@ -23,34 +23,35 @@ def _minimize(the_string, delim, max_size):
     Returns:
         list: the minimized string in tokens
 
+    Raises:
+        ValueError: If max_size is not positive.
+
     Every chunk size will be at minimum ``the_string[0:idx]`` where ``idx``
     is the highest index of ``delim`` found in ``the_string``; and at maximum
     ``the_string[0:max_size]`` if no ``delim`` was found in ``the_string``.
     In the latter case, the split will occur at ``the_string[max_size]``
-    which can be any character. The function runs itself again on the rest of
-    ``the_string`` (``the_string[idx:]``) until no chunk is larger than
-    ``max_size``.
+    which can be any character. The next chunk starts after the delimiter
+    or at the size limit if no delimiter was found.
 
     """
-    # Remove `delim` from start of `the_string`
-    # i.e. prevent a recursive infinite loop on `the_string[0:0]`
-    # if `the_string` starts with `delim` and is larger than `max_size`
-    if the_string.startswith(delim):
-        the_string = the_string[len(delim):]
+    if max_size <= 0:
+        raise ValueError("max_size must be positive")
 
-    if len(the_string) > max_size:
-        try:
-            # Find the highest index of `delim` in `the_string[0:max_size]`
-            # i.e. `the_string` will be cut in half on `delim` index
-            idx = the_string.rindex(delim, 0, max_size)
-        except ValueError:
-            # `delim` not found in `the_string`, index becomes `max_size`
-            # i.e. `the_string` will be cut in half arbitrarily on `max_size`
-            idx = max_size
-        # Call itself again for `the_string[idx:]`
-        return [the_string[:idx]] + _minimize(the_string[idx:], delim, max_size)
-    else:
-        return [the_string]
+    chunks = []
+    start = 0
+    while True:
+        if the_string.startswith(delim, start):
+            start += len(delim)
+        end = start + max_size
+        if end >= len(the_string):
+            chunks.append(the_string[start:])
+            return chunks
+
+        idx = the_string.rfind(delim, start, end)
+        if idx == -1:
+            idx = end
+        chunks.append(the_string[start:idx])
+        start = idx
 
 
 def _clean_tokens(tokens):

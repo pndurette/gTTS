@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import sys
+
 import pytest
 from gtts.utils import _minimize, _clean_tokens, _translate_url
 
@@ -16,6 +18,16 @@ def test_ascii_no_delim():
     _in = "Baconipsumdolorsitametflankcornedbee"
     _out = ["Baconipsum", "dolorsitam", "etflankcor", "nedbee"]
     assert _minimize(_in, delim, Lmax) == _out
+
+
+def test_many_chunks_without_delimiter():
+    count = sys.getrecursionlimit() + 2
+    assert _minimize(u"语音" * count, delim, 2) == [u"语音"] * count
+
+
+def test_nonpositive_chunk_size():
+    with pytest.raises(ValueError):
+        _minimize("text", delim, 0)
 
 
 def test_unicode():
